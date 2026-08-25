@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Shop & Learn - E-Commerce Auth</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .nav-buttons button {
+            background: none;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-buttons button:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            background-color: #e2e8f0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        .product-price {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .btn-add {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Modal Auth Form */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .auth-container {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: #64748b;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: -2px;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        .auth-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .message-box {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 4px;
+            display: none;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .message-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .message-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">SecureShop</div>
+        <div class="nav-buttons">
+            <button id="openAuthBtn">Login / Sign Up</button>
+            <span id="userGreeting" class="hidden" style="font-weight: bold; color: var(--primary-color);"></span>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>Kayan Sayarwa (Demo Products)</h2>
+        <div class="products-grid">
+            <div class="product-card">
+                <div class="product-image">Hoto Na 1</div>
+                <h3>Ethical Hacking Book</h3>
+                <p class="product-price">$49.99</p>
+                <button class="btn-add">Saka a Kwando</button>
+            </div>
+            <div class="product-card">
+                <div class="product-image">Hoto Na 2</div>
+                <h3>Secure Router v2</h3>
+                <p class="product-price">$120.00</p>
+                <button class="btn-add">Saka a Kwando</button>
+            </div>
+            <div class="product-card">
+                <div class="product-image">Hoto Na 3</div>
+                <h3>Cyber Security Course</h3>
+                <p class="product-price">$89.99</p>
+                <button class="btn-add">Saka a Kwando</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal" id="authModal">
+        <div class="auth-container">
+            <span class="close-modal" id="closeModalBtn">&times;</span>
+            
+            <div class="tabs">
+                <div class="tab active" id="loginTab">Login</div>
+                <div class="tab" id="signupTab">Sign Up</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Kalmar Sirri (Password)</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="auth-btn">Shiga (Login)</button>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="signupForm" class="hidden">
+                <div class="form-group">
+                    <label for="signupUsername">Suna (Username)</label>
+                    <input type="text" id="signupUsername" required placeholder="Suna">
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" required placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Kalmar Sirri (Password)</label>
+                    <input type="password" id="signupPassword" required placeholder="Kada ta gaza haruffa 8">
+                </div>
+                <button type="submit" class="auth-btn">Yi Rajista (Sign Up)</button>
+            </form>
+
+            <div id="messageBox" class="message-box"></div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const authModal = document.getElementById('authModal');
+        const openAuthBtn = document.getElementById('openAuthBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const loginTab = document.getElementById('loginTab');
+        const signupTab = document.getElementById('signupTab');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const messageBox = document.getElementById('messageBox');
+        const userGreeting = document.getElementById('userGreeting');
+
+        // Open/Close Modal
+        openAuthBtn.addEventListener('click', () => {
+            authModal.style.display = 'flex';
+            clearMessages();
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            authModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === authModal) {
+                authModal.style.display = 'none';
+            }
+        });
+
+        // Tab Switching
+        loginTab.addEventListener('click', () => {
+            loginTab.classList.add('active');
+            signupTab.classList.remove('active');
+            loginForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+            clearMessages();
+        });
+
+        signupTab.addEventListener('click', () => {
+            signupTab.classList.add('active');
+            loginTab.classList.remove('active');
+            signupForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+            clearMessages();
+        });
+
+        // Helper to clear messages
+        function clearMessages() {
+            messageBox.style.display = 'none';
+            messageBox.className = 'message-box';
+            messageBox.textContent = '';
+        }
+
+        // Helper to display messages securely (Defends against DOM XSS)
+        function showMessage(text, isSuccess) {
+            messageBox.style.display = 'block';
+            messageBox.className = isSuccess ? 'message-box message-success' : 'message-box message-error';
+            messageBox.textContent = text;
+        }
+
+        // Basic Frontend Validation (Security Layer)
+        function secureInputCheck(email, password) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                return "Email din da ka shigar ba daidai ba ne!";
+            }
+            if (password.length < 8) {
+                return "Kalmar sirri dole ta kai aƙalla haruffa 8!";
+            }
+            return null;
+        }
+
+        // Handle Sign Up
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('signupUsername').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+
+            // Security Validation Check
+            const validationError = secureInputCheck(email, password);
+            if (validationError) {
+                showMessage(validationError, false);
+                return;
+            }
+
+            // Frontend simulation for now
+            showMessage("Rajista ta kammala cikin nasara! Za ka iya shiga yanzu.", true);
+            signupForm.reset();
+            setTimeout(() => loginTab.click(), 2000);
+        });
+
+        // Handle Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            const validationError = secureInputCheck(email, password);
+            if (validationError) {
+                showMessage(validationError, false);
+                return;
+            }
+
+            // Frontend simulation for now
+            showMessage("Ka shiga cikin nasara!", true);
+            
+            // Display user state securely
+            setTimeout(() => {
+                authModal.style.display = 'none';
+                openAuthBtn.classList.add('hidden');
+                userGreeting.classList.remove('hidden');
+                userGreeting.textContent = `Barka da zuwa, ${email.split('@')[0]}!`;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
